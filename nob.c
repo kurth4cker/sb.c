@@ -5,7 +5,7 @@
 
 #define NOB_EXPERIMENTAL_DELETE_OLD
 #define NOB_IMPLEMENTATION
-#include "vendor/nob.h"
+#include "thirdparty/nob.h"
 
 static void
 setup_cc_and_cflags(Nob_Cmd *cmd)

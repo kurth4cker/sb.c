@@ -22,8 +22,8 @@
 // Main structure. Zero initialization is valid. So you can directly use it
 // with all functions.
 typedef struct {
-    size_t size, capacity;
     char *data;
+    size_t used_size, capacity;
 } Sb;
 
 // Append given char.
@@ -44,15 +44,9 @@ char *sb_cstr(const Sb *sb);
 void sb_destroy(Sb *sb);
 
 // Reset size to zero.
-inline void sb_reset(Sb *sb)
-{
-    sb->size = 0;
-}
+void sb_reset(Sb *sb);
 
 // Append null to the sb. You can now use sb.data as a C string.
-inline bool sb_append_null(Sb *sb)
-{
-    return sb_append_char(sb, '\0');
-}
+bool sb_append_null(Sb *sb);
 
 #endif // SB_H_INCLUDED

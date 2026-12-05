@@ -8,9 +8,6 @@
 
 #include "sb.h"
 
-extern inline void sb_reset(Sb *sb);
-extern inline bool sb_append_null(Sb *sb);
-
 static bool sb_internal_init_if_needed(Sb *sb)
 {
     if (sb->data != NULL) {
@@ -30,7 +27,7 @@ static bool sb_internal_reserve(Sb *sb, size_t extra_space)
     assert(sb->data != NULL);
     assert(sb->capacity > 0);
     size_t new_capacity = sb->capacity;
-    while (new_capacity < sb->size + extra_space) {
+    while (new_capacity < sb->used_size + extra_space) {
         new_capacity *= 2;
     }
 
@@ -58,9 +55,14 @@ bool sb_append_char(Sb *sb, int ch)
     if (!sb_internal_init_if_needed(sb) || !sb_internal_reserve(sb, 1)) {
         return false;
     }
-    sb->data[sb->size] = ch;
-    sb->size++;
+    sb->data[sb->used_size] = ch;
+    sb->used_size++;
     return true;
+}
+
+bool sb_append_null(Sb *sb)
+{
+    return sb_append_char(sb, '\0');
 }
 
 bool sb_append_str(Sb *sb, const char *str)
@@ -76,21 +78,27 @@ bool sb_append_str(Sb *sb, const char *str)
 
 bool sb_concat(Sb *sb, const Sb *src)
 {
-    if (!sb_internal_init_if_needed(sb) || !sb_internal_reserve(sb, src->size)) {
+    if (!sb_internal_init_if_needed(sb) || !sb_internal_reserve(sb, src->used_size)) {
         return false;
     }
-    memcpy(sb->data + sb->size, src->data, src->size);
-    sb->size += src->size;
+    memcpy(sb->data + sb->used_size, src->data, src->used_size);
+    sb->used_size += src->used_size;
     return true;
 }
 
 char *sb_cstr(const Sb *sb)
 {
-    char *str = malloc(sizeof(*str) * (sb->size + 1));
+    char *str = malloc(sizeof(*str) * (sb->used_size + 1));
     if (str == NULL) {
         return NULL;
     }
-    memcpy(str, sb->data, sb->size);
-    str[sb->size] = '\0';
+    memcpy(str, sb->data, sb->used_size);
+    str[sb->used_size] = '\0';
     return str;
 }
+
+void sb_reset(Sb *sb)
+{
+    sb->used_size = 0;
+}
+

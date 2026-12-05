@@ -20,7 +20,7 @@ int main(void)
         free(str);
 
         sb_reset(&sb);
-        assert(sb.size == 0);
+        assert(sb.used_size == 0);
         sb_append_str(&sb, "bye world");
         str = sb_cstr(&sb);
         assert(strcmp(str, "bye world") == 0);
@@ -51,7 +51,7 @@ int main(void)
         const char *greeting = "hello world";
         sb_append_str(&sb, greeting);
         sb_append_null(&sb);
-        assert(strlen(greeting) + 1 == sb.size);
+        assert(strlen(greeting) + 1 == sb.used_size);
         assert(strcmp(sb.data, greeting) == 0);
         sb_destroy(&sb);
     }

@@ -8,7 +8,7 @@
 
 #include "sb.h"
 
-static bool sb_internal_init_if_needed(Sb *sb)
+static bool sb_malloc_internal_init_if_needed(Sb *sb)
 {
     if (sb->data != NULL) {
         return true;
@@ -22,7 +22,7 @@ static bool sb_internal_init_if_needed(Sb *sb)
     return true;
 }
 
-static bool sb_internal_reserve(Sb *sb, size_t extra_space)
+static bool sb_malloc_internal_reserve(Sb *sb, size_t extra_space)
 {
     assert(sb->data != NULL);
     assert(sb->capacity > 0);
@@ -42,7 +42,7 @@ static bool sb_internal_reserve(Sb *sb, size_t extra_space)
     return true;
 }
 
-void sb_destroy(Sb *sb)
+void sb_malloc_destroy(Sb *sb)
 {
     sb->capacity = 0;
     if (sb->data != NULL) {
@@ -50,9 +50,9 @@ void sb_destroy(Sb *sb)
     }
 }
 
-bool sb_append_char(Sb *sb, int ch)
+bool sb_malloc_append_char(Sb *sb, int ch)
 {
-    if (!sb_internal_init_if_needed(sb) || !sb_internal_reserve(sb, 1)) {
+    if (!sb_malloc_internal_init_if_needed(sb) || !sb_malloc_internal_reserve(sb, 1)) {
         return false;
     }
     sb->data[sb->used_size] = ch;
@@ -60,25 +60,25 @@ bool sb_append_char(Sb *sb, int ch)
     return true;
 }
 
-bool sb_append_null(Sb *sb)
+bool sb_malloc_append_null(Sb *sb)
 {
-    return sb_append_char(sb, '\0');
+    return sb_malloc_append_char(sb, '\0');
 }
 
-bool sb_append_str(Sb *sb, const char *str)
+bool sb_malloc_append_str(Sb *sb, const char *str)
 {
     const size_t str_len = strlen(str);
     for (size_t i = 0; i < str_len; i++) {
-        if (!sb_append_char(sb, str[i])) {
+        if (!sb_malloc_append_char(sb, str[i])) {
             return false;
         }
     }
     return true;
 }
 
-bool sb_concat(Sb *sb, const Sb *src)
+bool sb_malloc_concat(Sb *sb, const Sb *src)
 {
-    if (!sb_internal_init_if_needed(sb) || !sb_internal_reserve(sb, src->used_size)) {
+    if (!sb_malloc_internal_init_if_needed(sb) || !sb_malloc_internal_reserve(sb, src->used_size)) {
         return false;
     }
     memcpy(sb->data + sb->used_size, src->data, src->used_size);
@@ -86,7 +86,7 @@ bool sb_concat(Sb *sb, const Sb *src)
     return true;
 }
 
-char *sb_cstr(const Sb *sb)
+char *sb_malloc_cstr(const Sb *sb)
 {
     char *str = malloc(sizeof(*str) * (sb->used_size + 1));
     if (str == NULL) {

@@ -27,26 +27,26 @@ typedef struct {
 } Sb;
 
 // Append given char.
-bool sb_append_char(Sb *sb, int ch);
+bool sb_malloc_append_char(Sb *sb, int ch);
 
 // Append given string. Note that there is no trailing null is appended to Sb.
-bool sb_append_str(Sb *sb, const char *str);
-bool sb_concat(Sb *dest, const Sb *src);
+bool sb_malloc_append_str(Sb *sb, const char *str);
+bool sb_malloc_concat(Sb *dest, const Sb *src);
 
 // Return a dynamically allocated C string representation of Sb.
-char *sb_cstr(const Sb *sb);
+char *sb_malloc_cstr(const Sb *sb);
 
 // Free internal data structures. (sb.data)
 //
 //     Sb sb = { 0 };
 //     // ...
 //     sb_destroy(&sb);
-void sb_destroy(Sb *sb);
+void sb_malloc_destroy(Sb *sb);
 
 // Reset size to zero.
 void sb_reset(Sb *sb);
 
 // Append null to the sb. You can now use sb.data as a C string.
-bool sb_append_null(Sb *sb);
+bool sb_malloc_append_null(Sb *sb);
 
 #endif // SB_H_INCLUDED

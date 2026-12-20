@@ -10,7 +10,7 @@
 int main(void)
 {
     {
-        Sb sb = { 0 };
+        struct sb sb = { 0 };
         sb_malloc_append_str(&sb, "hello");
         sb_malloc_append_char(&sb, ' ');
         sb_malloc_append_str(&sb, "world");
@@ -28,12 +28,12 @@ int main(void)
         sb_malloc_destroy(&sb);
     }
     {
-        Sb hello = { 0 };
+        struct sb hello = { 0 };
         sb_malloc_append_str(&hello, "hello");
-        Sb world = { 0 };
+        struct sb world = { 0 };
         sb_malloc_append_str(&world, "world");
 
-        Sb sb = { 0 };
+        struct sb sb = { 0 };
         sb_malloc_concat(&sb, &hello);
         sb_malloc_append_char(&sb, ' ');
         sb_malloc_concat(&sb, &world);
@@ -47,7 +47,7 @@ int main(void)
     }
 
     {
-        Sb sb = { 0 };
+        struct sb sb = { 0 };
         const char *greeting = "hello world";
         sb_malloc_append_str(&sb, greeting);
         sb_malloc_append_null(&sb);

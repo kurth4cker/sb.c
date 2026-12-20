@@ -8,7 +8,7 @@
 
 #include "sb.h"
 
-static bool sb_malloc_internal_init_if_needed(Sb *sb)
+static bool sb_malloc_internal_init_if_needed(struct sb *sb)
 {
     if (sb->data != NULL) {
         return true;
@@ -22,7 +22,7 @@ static bool sb_malloc_internal_init_if_needed(Sb *sb)
     return true;
 }
 
-static bool sb_malloc_internal_reserve(Sb *sb, size_t extra_space)
+static bool sb_malloc_internal_reserve(struct sb *sb, size_t extra_space)
 {
     assert(sb->data != NULL);
     assert(sb->capacity > 0);
@@ -42,7 +42,7 @@ static bool sb_malloc_internal_reserve(Sb *sb, size_t extra_space)
     return true;
 }
 
-void sb_malloc_destroy(Sb *sb)
+void sb_malloc_destroy(struct sb *sb)
 {
     sb->capacity = 0;
     if (sb->data != NULL) {
@@ -50,7 +50,7 @@ void sb_malloc_destroy(Sb *sb)
     }
 }
 
-bool sb_malloc_append_char(Sb *sb, int ch)
+bool sb_malloc_append_char(struct sb *sb, int ch)
 {
     if (!sb_malloc_internal_init_if_needed(sb) || !sb_malloc_internal_reserve(sb, 1)) {
         return false;
@@ -60,12 +60,12 @@ bool sb_malloc_append_char(Sb *sb, int ch)
     return true;
 }
 
-bool sb_malloc_append_null(Sb *sb)
+bool sb_malloc_append_null(struct sb *sb)
 {
     return sb_malloc_append_char(sb, '\0');
 }
 
-bool sb_malloc_append_str(Sb *sb, const char *str)
+bool sb_malloc_append_str(struct sb *sb, const char *str)
 {
     const size_t str_len = strlen(str);
     for (size_t i = 0; i < str_len; i++) {
@@ -76,7 +76,7 @@ bool sb_malloc_append_str(Sb *sb, const char *str)
     return true;
 }
 
-bool sb_malloc_concat(Sb *sb, const Sb *src)
+bool sb_malloc_concat(struct sb *sb, const struct sb *src)
 {
     if (!sb_malloc_internal_init_if_needed(sb) || !sb_malloc_internal_reserve(sb, src->used_size)) {
         return false;
@@ -86,7 +86,7 @@ bool sb_malloc_concat(Sb *sb, const Sb *src)
     return true;
 }
 
-char *sb_malloc_cstr(const Sb *sb)
+char *sb_malloc_cstr(const struct sb *sb)
 {
     char *str = malloc(sizeof(*str) * (sb->used_size + 1));
     if (str == NULL) {
@@ -97,7 +97,7 @@ char *sb_malloc_cstr(const Sb *sb)
     return str;
 }
 
-void sb_reset(Sb *sb)
+void sb_reset(struct sb *sb)
 {
     sb->used_size = 0;
 }

@@ -23,10 +23,14 @@
 #endif
 
 #if __has_c_attribute(deprecated)
-#   define sb_attr_deprecated [[deprecated]]
-#   define sb_attr_deprecated_msg(x) [[deprecated(x)]]
-#else
+#   if defined(__STDC__) && __STDC_VERSION__ == 202311L
+#       define sb_attr_deprecated [[deprecated]]
+#       define sb_attr_deprecated_msg(x) [[deprecated(x)]]
+#   endif
+#endif
+#ifndef sb_attr_deprecated
 #   define sb_attr_deprecated
+#   define sb_attr_deprecated_msg(x)
 #endif
 
 #include <stdarg.h>

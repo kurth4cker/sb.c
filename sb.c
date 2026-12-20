@@ -101,4 +101,3 @@ void sb_reset(Sb *sb)
 {
     sb->used_size = 0;
 }
-

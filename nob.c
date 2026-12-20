@@ -8,7 +8,7 @@
 #include "thirdparty/nob.h"
 
 static void
-setup_cc_and_cflags(Nob_Cmd *cmd)
+cc(Nob_Cmd *cmd)
 {
     const char *cc = getenv("CC");
     if (cc == NULL) {
@@ -19,9 +19,12 @@ setup_cc_and_cflags(Nob_Cmd *cmd)
         #endif
     }
     nob_cmd_append(cmd, cc);
+}
 
+static void
+cflags_development(Nob_Cmd *cmd)
+{
     #if defined(__unix__) || defined(__APPLE__)
-        nob_cmd_append(cmd, "-std=c99", "-pedantic");
         nob_cmd_append(cmd, "-g");
         nob_cmd_append(cmd, "-Wall", "-Wextra", "-Werror");
     #elif defined(_WIN32)
@@ -35,11 +38,14 @@ int main(int argc, char **argv)
     NOB_GO_REBUILD_URSELF(argc, argv);
 
     bool test = false;
+    bool compliance = false;
     // bool help = false;
 
     for (int i = 0; i < argc; i++) {
-        if (strcmp(argv[i], "test") == 0) {
+        if (strcmp(argv[i], "test") == 0 || strcmp(argv[i], "check") == 0) {
             test = true;
+        } else if (strcmp(argv[i], "compliance") == 0) {
+            compliance = true;
         } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "help") == 0) {
             // help = true;
         }
@@ -47,11 +53,21 @@ int main(int argc, char **argv)
 
     Nob_Cmd cmd = { 0 };
 
-    setup_cc_and_cflags(&cmd);
-    nob_cc_output(&cmd, "example");
-    nob_cc_inputs(&cmd, "sb.c", "example.c");
-    if (!nob_cmd_run_sync_and_reset(&cmd)) {
-        exit(EXIT_FAILURE);
+    const char *c_stds[] = {
+        "-std=c99",
+        "-std=c11",
+        "-std=c17",
+        "-std=c23",
+    };
+    for (int i = 0; i == 0 || compliance && i < sizeof(c_stds)/sizeof(*c_stds); i++) {
+        cc(&cmd);
+        cflags_development(&cmd);
+        nob_cmd_append(&cmd, c_stds[i], "-pedantic");
+        nob_cc_output(&cmd, "example");
+        nob_cc_inputs(&cmd, "sb.c", "example.c");
+        if (!nob_cmd_run_sync_and_reset(&cmd)) {
+            exit(EXIT_FAILURE);
+        }
     }
 
     if (test) {
